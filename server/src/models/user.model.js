@@ -43,8 +43,29 @@ userSchema.methods.isCorrectPassword = async function (password) {
     return await bcrypt.compare(password,this.password)
 }
 
-userSchema.methods.getAccessToken = async function (params) {
-    
+userSchema.methods.getAccessToken = async function () {
+    jwt.sign(
+        {
+            _id: this._id,
+            userName: this.userName
+        },
+            process.env.ACCESS_TOKEN_SECRET_KEY
+        ,{
+            expiresIn: process.env.ACCESS_TOKEN_EXPIRY
+        }
+    )
+}
+
+userSchema.methods.getRefreshToken = async function () {
+    jwt.sign(
+        {
+            _id: this._id
+        },
+            process.env.REFRESH_TOKEN_SECRET_KEY
+        ,{
+            expiresIn: process.env.REFRESH_TOKEN_EXPIRY
+        }
+    )
 }
 
 export const User = mongoose.model("User",userSchema)
